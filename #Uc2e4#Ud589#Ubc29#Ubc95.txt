@@ -1,0 +1,99 @@
+python -m http.server
+   1. 명령어: python -m http.server를 입력하면 기본적으로 8000번 포트에서 서버가 시작됩니다.
+   2. 포트 지정: 제가 방금 실행해둔 포트는 8080번이므로, 동일하게 맞추려면 python -m http.server 8080이라고 입력하시면
+      됩니다.
+   3. 접속 주소:
+       * python -m http.server 실행 시 -> http://localhost:8000
+       * python -m http.server 8080 실행 시 -> http://localhost:8080
+8082
+
+http://localhost:8000/
+  * URL: http://localhost:8080 (http://localhost:8080)
+
+cd /d "E:\project\game1 _v1.2"
+
+
+[업데이트 필요사항]
+HP 회복 : 10초당 전체체력 1% 완료, 물약 개념 돈으로 체력 회복, 체력 구매
+엠피부족
+아이템 강화
+부동산 시스템
+로그인 시스템 : 일단 보류, 작업중 오류
+랭킹 시스템
+[오류수정]
+장착템 글자 겹치는 현상
+템 등급벼 색깔 변경, 테두리 변경
+스킬 추가
+인벤토리 정리
+메뉴 창 추가
+상점 추가 : 물약 추가
+
+무기와 방어구 분해시 나오는 가루에 대하여 등급이 높아짐에 따라
+   3배씩 많게 해주고, 레벨높은 장비에 대해서도 윗등급일경우 2배씩
+   들게 보정해줘.
+
+
+1. src/constants.js: 아이템 데이터베이스, 몬스터 정보, 게임 설정값 등 핵심 데이터를 관리합니다.
+   2. src/maps.js: 월드 맵의 구조와 포탈 연결, 맵 배치 데이터를 관리합니다.
+   3. src/entities.js: 플레이어, 몬스터, 파티클 등 게임 내 객체들의 로직(class)을 관리합니다.
+   4. src/ui.js: 인벤토리, 장비창, 월드맵 렌더링 등 화면 UI 관련 기능을 관리합니다.
+   5. src/game.js: 게임의 메인 루프와 이벤트 리스너를 관리하며 각 모듈을 통합합니다.
+
+    "Slime": { lv: 1, hp: 15, exp: 20, color: "#2ecc71", size: 1.0 },
+    "Goblin": { lv: 3, hp: 35, exp: 45, color: "#27ae60", size: 1.0 },
+    "Orc": { lv: 5, hp: 70, exp: 100, color: "#145a32", size: 1.0 },
+    "Kobold": { lv: 6, hp: 90, exp: 130, color: "#8d6e63", size: 1.0 },
+    "Werewolf": { lv: 7, hp: 120, exp: 180, color: "#5d4037", size: 1.0 },
+    "Skeleton": { lv: 8, hp: 160, exp: 240, color: "#ecf0f1", size: 1.0 },
+    "Zombie": { lv: 9, hp: 200, exp: 320, color: "#7d6608", size: 1.0 },
+    "Ghoul": { lv: 10, hp: 260, exp: 450, color: "#4527a0", size: 1.0 },
+    "Bugbear": { lv: 11, hp: 320, exp: 600, color: "#6e2c00", size: 1.0 },
+    "Lizardman": { lv: 12, hp: 420, exp: 800, color: "#1e8449", size: 1.0 },
+    "Harpy": { lv: 13, hp: 550, exp: 1100, color: "#f4d03f", size: 1.0 },
+    "Scorpion": { lv: 14, hp: 700, exp: 1500, color: "#ba4a00", size: 1.0 },
+    "GiantAnt": { lv: 15, hp: 900, exp: 2000, color: "#922b21", size: 1.0 },
+    "Cyclops": { lv: 16, hp: 1100, exp: 2800, color: "#2e4053", size: 1.0 },
+    "Minotaur": { lv: 17, hp: 1400, exp: 3800, color: "#512e5f", size: 1.0 },
+    "Troll": { lv: 18, hp: 1800, exp: 5200, color: "#0b5345", size: 1.0 },
+    "Ogre": { lv: 19, hp: 2300, exp: 7000, color: "#4d5656", size: 1.0 },
+    "Wyvern": { lv: 20, hp: 2800, exp: 10000, color: "#2471a3", size: 1.0 },
+    "Golem": { lv: 21, hp: 3500, exp: 14000, color: "#2c3e50", size: 1.0 },
+    "Gargoyle": { lv: 22, hp: 4500, exp: 20000, color: "#566573", size: 1.0 },
+    "Succubus": { lv: 23, hp: 6000, exp: 28000, color: "#c39bd3", size: 1.0 },
+    "Cerberus": { lv: 24, hp: 8000, exp: 40000, color: "#922b21", size: 1.0 },
+    "DeathKnight": { lv: 25, hp: 10000, exp: 60000, color: "#17202a", size: 1.0 },
+    "Drake": { lv: 26, hp: 14000, exp: 90000, color: "#1a5276", size: 1.0 },
+    "Beholder": { lv: 27, hp: 20000, exp: 140000, color: "#7b241c", size: 1.0 },
+    "Basilisk": { lv: 28, hp: 30000, exp: 220000, color: "#1d8348", size: 1.0 },
+    "Cockatrice": { lv: 29, hp: 45000, exp: 350000, color: "#d4ac0d", size: 1.0 },
+    "BlackKnight": { lv: 30, hp: 70000, exp: 600000, color: "#000000", size: 1.0 },
+    "DeathLord": { lv: 35, hp: 100000, exp: 1000000, color: "#1a1a1b", size: 1.0 },
+    "Lich": { lv: 40, hp: 180000, exp: 1800000, color: "#4a235a", size: 1.0 },
+    "RedDragon": { lv: 45, hp: 350000, exp: 3500000, color: "#c0392b", size: 1.0 },
+    "FrostGiant": { lv: 50, hp: 550000, exp: 6000000, color: "#a9cce3", size: 1.0 },
+    "Phoenix": { lv: 55, hp: 800000, exp: 10000000, color: "#e67e22", size: 1.0 },
+    "AncientDragon": { lv: 60, hp: 1400000, exp: 20000000, color: "#145a32", size: 1.0 },
+    "ShadowKnight": { lv: 70, hp: 2500000, exp: 40000000, color: "#2c3e50", size: 1.0 },
+    "GiantWorm": { lv: 80, hp: 4000000, exp: 80000000, color: "#7d6608", size: 1.0 },
+    "Kraken": { lv: 90, hp: 7000000, exp: 150000000, color: "#1a5276", size: 1.0 },
+    "Medusa": { lv: 100, hp: 12000000, exp: 300000000, color: "#1d8348", size: 1.0 },
+    "Chimera": { lv: 110, hp: 20000000, exp: 600000000, color: "#922b21", size: 1.0 },
+    "Sphinx": { lv: 120, hp: 35000000, exp: 1200000000, color: "#d4ac0d", size: 1.0 },
+    "Hydra": { lv: 130, hp: 60000000, exp: 2500000000, color: "#145a32", size: 1.0 },
+    "Behemoth": { lv: 140, hp: 100000000, exp: 5000000000, color: "#4d5656", size: 1.0 },
+    "Archdemon": { lv: 150, hp: 180000000, exp: 10000000000, color: "#641e16", size: 1.0 },
+    "Balrog": { lv: 160, hp: 300000000, exp: 20000000000, color: "#17202a", size: 1.0 },
+    "Tiamat": { lv: 170, hp: 500000000, exp: 40000000000, color: "#7b241c", size: 1.0 },
+    "Leviathan": { lv: 180, hp: 800000000, exp: 80000000000, color: "#1a5276", size: 1.0 },
+    "Bahamut": { lv: 190, hp: 1400000000, exp: 150000000000, color: "#1a1a1b", size: 1.0 },
+    "DragonLord": { lv: 200, hp: 2500000000, exp: 300000000000, color: "#c0392b", size: 1.0 },
+    "DarkTitan": { lv: 210, hp: 4000000000, exp: 600000000000, color: "#2c3e50", size: 1.0 },
+    "VoidWalker": { lv: 220, hp: 7000000000, exp: 1200000000000, color: "#4a235a", size: 1.0 },
+    "SoulReaper": { lv: 230, hp: 12000000000, exp: 2500000000000, color: "#000000", size: 1.0 },
+    "AbyssalHorror": { lv: 240, hp: 20000000000, exp: 5000000000000, color: "#17202a", size: 1.0 },
+    "CelestialGuard": { lv: 250, hp: 35000000000, exp: 10000000000000, color: "#f1c40f", size: 1.0 },
+    "Seraphim": { lv: 260, hp: 60000000000, exp: 20000000000000, color: "#f7dc6f", size: 1.0 },
+    "DemiGod": { lv: 270, hp: 100000000000, exp: 40000000000000, color: "#e67e22", size: 1.0 },
+    "AncientOne": { lv: 280, hp: 180000000000, exp: 80000000000000, color: "#145a32", size: 1.0 },
+    "WorldEater": { lv: 290, hp: 300000000000, exp: 150000000000000, color: "#42271d", size: 1.0 },
+    "ChaosOverlord": { lv: 300, hp: 500000000000, exp: 300000000000000, color: "#000000", size: 1.0 }

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baram Web RPG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- UI Overlay -->
+        <div id="ui-layer">
+            <!-- Gold Display (Top Center) -->
+            <div id="gold-display-container">
+                <span id="gold-icon">💰</span>
+                <span id="gold-amount">0</span>
+                <span id="gold-unit">원</span>
+            </div>
+
+            <!-- Map Info (Top Right) -->
+            <div id="map-info">
+                <button id="main-menu-btn" style="margin-bottom: 5px; width: 100%; cursor: pointer; padding: 6px; background: #2c3e50; color: white; border: 2px solid #ecf0f1; border-radius: 4px; font-weight: bold; font-size: 14px;">메 뉴 ☰</button>
+                <div id="map-name">초보자 마을</div>
+                <div id="monster-info">안전 지역</div>
+            </div>
+
+            <!-- Main Menu Window -->
+            <div id="main-menu-window" class="ui-window" style="display: none; position: absolute; top: 60px; right: 10px; width: 220px; z-index: 3000;">
+                <div class="window-header">
+                    <span>전체 메뉴</span>
+                    <button id="close-main-menu-btn" style="background: none; border: none; color: #000; cursor: pointer; font-weight: bold;">X</button>
+                </div>
+                <div class="window-content" style="display: flex; flex-direction: column; gap: 10px; padding: 15px;">
+                    <button class="menu-item-btn" id="menu-char-info-btn" style="padding: 12px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;">👤 캐릭터 정보</button>
+                    <button class="menu-item-btn" id="menu-skills-btn" style="padding: 12px; background: #8e44ad; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;">⚡ 스킬 정보</button>
+                    <button class="menu-item-btn" id="menu-inventory-btn" style="padding: 12px; background: #e67e22; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;">🎒 인벤토리</button>
+                    <button class="menu-item-btn" id="menu-craft-btn" style="padding: 12px; background: #95a5a6; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;">⚒️ 제 작</button>
+                    <button class="menu-item-btn" id="menu-shop-btn" style="padding: 12px; background: #f1c40f; color: #2c3e50; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;">🛒 상점</button>
+                    <button class="menu-item-btn" id="menu-world-map-btn" style="padding: 12px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;">🗺️ 전체맵보기</button>
+                </div>
+                    </div>
+
+                    <!-- Craft Window -->
+                    <div id="craft-window" class="ui-window" style="display: none; position: absolute; top: 80px; right: 10px; width: 260px; z-index: 3060;">
+                    <div class="window-header">
+                    <span>강화석 제작</span>
+                    <button id="close-craft-btn" style="background: none; border: none; color: #000; cursor: pointer; font-weight: bold;">X</button>
+                    </div>
+                    <div class="window-content" style="padding: 15px;">
+                    <div style="font-size: 12px; color: #bdc3c7; margin-bottom: 10px; text-align: center;">가루 10개로 강화석을 제작합니다.</div>
+                    <div id="craft-item-list" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Weapon Enhancement Stone -->
+                        <div class="craft-item" style="display: flex; flex-direction: column; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; gap: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="font-size: 20px;">💎</span>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span style="font-size: 13px; font-weight: bold;">무기강화석</span>
+                                        <span style="font-size: 11px; color: #bdc3c7;">무기가루 10개 소모</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="number" id="craft-count-weapon" value="1" min="1" max="99" style="width: 50px; padding: 5px; background: #1a1a1a; color: white; border: 1px solid #444; border-radius: 3px; font-size: 12px; text-align: center;">
+                                <span style="font-size: 12px; color: #fff;">개</span>
+                                <button onclick="craftItem('weapon')" style="flex: 1; padding: 6px; background: #2980b9; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: bold;">제작하기</button>
+                            </div>
+                        </div>
+                        <!-- Armor Enhancement Stone -->
+                        <div class="craft-item" style="display: flex; flex-direction: column; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; gap: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="font-size: 20px;">💎</span>
+                                    <div style="display: flex; flex-direction: column;">
+                                        <span style="font-size: 13px; font-weight: bold;">방어구강화석</span>
+                                        <span style="font-size: 11px; color: #bdc3c7;">방어구가루 10개 소모</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="number" id="craft-count-armor" value="1" min="1" max="99" style="width: 50px; padding: 5px; background: #1a1a1a; color: white; border: 1px solid #444; border-radius: 3px; font-size: 12px; text-align: center;">
+                                <span style="font-size: 12px; color: #fff;">개</span>
+                                <button onclick="craftItem('armor')" style="flex: 1; padding: 6px; background: #2980b9; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: bold;">제작하기</button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    </div>
+
+                    <!-- Shop Window -->
+            <div id="shop-window" class="ui-window" style="display: none; position: absolute; top: 80px; right: 10px; width: 260px; z-index: 3050;">
+                <div class="window-header">
+                    <span>잡화 상점</span>
+                    <button id="close-shop-btn" style="background: none; border: none; color: #000; cursor: pointer; font-weight: bold;">X</button>
+                </div>
+                <div class="window-content" style="padding: 15px;">
+                    <div style="font-size: 12px; color: #bdc3c7; margin-bottom: 10px; text-align: center;">필요한 물약을 구매하세요.</div>
+                    <div id="shop-item-list" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Items will be here -->
+                        <div class="shop-item" style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 5px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 20px;">🧪</span>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span style="font-size: 13px; font-weight: bold;">HP 물약(하급)</span>
+                                    <span style="font-size: 11px; color: #f1c40f;">100원</span>
+                                </div>
+                            </div>
+                            <button onclick="buyPotion(0)" style="padding: 5px 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: bold;">구매</button>
+                        </div>
+                        <div class="shop-item" style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 5px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 20px;">⚗️</span>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span style="font-size: 13px; font-weight: bold;">HP 물약(중급)</span>
+                                    <span style="font-size: 11px; color: #f1c40f;">10,000원</span>
+                                </div>
+                            </div>
+                            <button onclick="buyPotion(1)" style="padding: 5px 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: bold;">구매</button>
+                        </div>
+                        <div class="shop-item" style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 5px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="font-size: 20px;">🍷</span>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span style="font-size: 13px; font-weight: bold;">HP 물약(상급)</span>
+                                    <span style="font-size: 11px; color: #f1c40f;">10,000,000원</span>
+                                </div>
+                            </div>
+                            <button onclick="buyPotion(2)" style="padding: 5px 10px; background: #27ae60; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: bold;">구매</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Window -->
+            <div id="skills-window" class="ui-window" style="display: none; position: absolute; top: 80px; right: 10px; width: 260px; z-index: 3100;">
+                <div class="window-header">
+                    <span>스킬 정보</span>
+                    <button id="close-skills-btn" style="background: none; border: none; color: #000; cursor: pointer; font-weight: bold;">X</button>
+                </div>
+                <div class="window-content" id="skills-list-content" style="padding: 15px; max-height: 400px; overflow-y: auto;">
+                    <!-- Skills will be listed here by JS -->
+                </div>
+            </div>
+
+            <!-- Inventory Window -->
+            <div id="inventory-window" class="ui-window" style="display: none;">
+                <div class="window-header">
+                    <span>인벤토리</span>
+                    <button id="close-inventory-btn" style="background: none; border: none; color: #000; cursor: pointer; font-weight: bold;">X</button>
+                </div>
+                <div class="window-content inventory-content">
+                    <!-- Equipped Items Section -->
+                    <div id="equipment-section">
+                        <div class="equipment-label">장착 장비</div>
+                        <div class="equipment-grid">
+                            <div class="equip-slot" data-slot="weapon" data-label="무기" title="무기">⚔️</div>
+                            <div class="equip-slot" data-slot="helmet" data-label="투구" title="투구">🪖</div>
+                            <div class="equip-slot" data-slot="armor" data-label="갑옷" title="갑옷">🛡️</div>
+                            <div class="equip-slot" data-slot="gloves" data-label="장갑" title="장갑">🧤</div>
+                            <div class="equip-slot" data-slot="boots" data-label="신발" title="신발">👞</div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Expansion Section -->
+                    <div id="expansion-section" style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 5px; text-align: center;">
+                        <button id="expand-inventory-btn" style="width: 100%; padding: 8px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; margin-bottom: 10px;">
+                            인벤토리 확장
+                        </button>
+                        
+                        <!-- Batch Action Buttons -->
+                        <div id="batch-action-section" style="margin-top: 5px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px;">
+                            <div class="batch-buttons" style="display: flex; gap: 8px; margin-bottom: 10px;">
+                                <button class="batch-btn sell-btn" onclick="batchAction('sell')" style="flex: 1; padding: 10px; font-size: 13px; background: #c0392b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">일괄 판매</button>
+                                <button class="batch-btn dis-btn" onclick="batchAction('disassemble')" style="flex: 1; padding: 10px; font-size: 13px; background: #2c3e50; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">일괄 분해</button>
+                            </div>
+                            <div class="batch-selectors" style="display: flex; justify-content: center; gap: 15px; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px;">
+                                <label style="font-size: 12px; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                    <input type="checkbox" class="batch-grade-check" value="최하급" checked> 최하급
+                                </label>
+                                <label style="font-size: 12px; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                    <input type="checkbox" class="batch-grade-check" value="하급" checked> 하급
+                                </label>
+                                <label style="font-size: 12px; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+                                    <input type="checkbox" class="batch-grade-check" value="중급"> 중급
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr style="border: 0; border-top: 1px solid #444; margin: 10px 0;">
+                    
+                    <!-- Inventory Grid Section -->
+                    <div id="inventory-section">
+                        <div class="equipment-label">보유 아이템</div>
+                        <div id="inventory-grid-container">
+                            <div id="inventory-grid">
+                                <!-- 5x10 grid will be populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- World Map Modal -->
+            <div id="world-map-overlay" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; pointer-events: auto;">
+                <div id="world-map-content" style="position: relative; width: 90%; height: 90%; margin: 5% auto; background: #2c3e50; border: 3px solid #3498db; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;">
+                    <div style="padding: 15px; background: #3498db; color: white; display: flex; justify-content: space-between; align-items: center;">
+                        <h2 style="margin: 0;">월드 맵 연결도</h2>
+                        <button id="close-world-map" style="background: #e74c3c; color: white; border: none; padding: 5px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">닫기</button>
+                    </div>
+                    <canvas id="worldMapCanvas" style="flex-grow: 1; background: #1a1a1a;"></canvas>
+                    <div style="padding: 10px; background: rgba(0,0,0,0.5); color: #bdc3c7; font-size: 12px; text-align: center;">
+                        * 사각형은 맵을 나타내며, 선은 포탈 연결을 의미합니다. <span style="color: #f1c40f; font-weight: bold;">황색 사각형</span>은 현재 위치입니다.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Character Info Window -->
+            <div id="character-window" class="ui-window">
+                <div class="window-header">
+                    <span id="level-display">Lv.1</span>
+                    <span id="job-display">초보자</span>
+                    <button id="manual-save-btn">저장</button>
+                </div>
+                
+                <div class="window-content">
+                    <div class="bar-container">
+                        <div class="bar-wrapper">
+                            <span class="bar-label">HP</span>
+                            <div class="bar hp-bar"><div class="fill" id="hp-fill"></div><span class="text" id="hp-text">100/100</span></div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <span class="bar-label">MP</span>
+                            <div class="bar mp-bar"><div class="fill" id="mp-fill"></div><span class="text" id="mp-text">100/100</span></div>
+                        </div>
+                        <div class="bar-wrapper">
+                            <span class="bar-label">EXP</span>
+                            <div class="bar exp-bar"><div class="fill" id="exp-fill"></div><span class="text" id="exp-text">0%</span></div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="label">힘(STR)</span>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <span id="str-display" class="value">10</span>
+                                <button id="enhance-str-btn" style="padding: 0 5px; cursor: pointer; background: #e67e22; color: white; border: none; border-radius: 3px; font-weight: bold; font-size: 12px;" title="경험치를 소모하여 힘 10 증가">+</button>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">지력(INT)</span>
+                            <span id="int-display" class="value">10</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">물리공격</span>
+                            <span id="patk-display" class="value">15</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">마법공격</span>
+                            <span id="matk-display" class="value">15</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">최대체력</span>
+                            <span id="hp-max-display" class="value">150</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="label">경험치량</span>
+                            <span id="exp-raw-display" class="value">0/100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item Action Menu (Comparison Tooltip) -->
+            <div id="item-action-menu" class="ui-window" style="display: none; position: absolute; z-index: 2000; width: 320px; border: 2px solid #f1c40f;">
+                <div id="menu-comparison-area" style="display: flex; background: #1a1a1a; border-bottom: 2px solid #f1c40f;">
+                    <!-- Equipped Item (Left) -->
+                    <div id="equipped-item-info" style="flex: 1; padding: 10px; border-right: 1px dashed #444; display: none;">
+                        <div style="font-size: 10px; color: #bdc3c7; margin-bottom: 5px;">[착용 중]</div>
+                        <div id="equipped-item-name" style="font-weight: bold; color: #f1c40f; font-size: 13px; margin-bottom: 5px;">아이템 이름</div>
+                        <div id="equipped-item-stats" style="font-size: 11px; color: #fff; white-space: pre-line;">스탯 정보</div>
+                    </div>
+                    <!-- Selected Item (Right) -->
+                    <div id="selected-item-info" style="flex: 1; padding: 10px;">
+                        <div id="selected-item-tag" style="font-size: 10px; color: #bdc3c7; margin-bottom: 5px;">[선택됨]</div>
+                        <div id="selected-item-name" style="font-weight: bold; color: #f1c40f; font-size: 13px; margin-bottom: 5px;">아이템 이름</div>
+                        <div id="selected-item-stats" style="font-size: 11px; color: #fff; white-space: pre-line;">스탯 정보</div>
+                    </div>
+                </div>
+                <div class="action-menu-item" id="menu-use-btn">사용</div>
+                <div class="action-menu-item" id="menu-equip-btn">장착</div>
+                <div id="menu-enhance-btn" class="action-menu-item" style="color: #f1c40f;">강화</div>
+                <div class="action-menu-item" id="menu-sell-btn">판매</div>
+                <div class="action-menu-item" id="menu-disassemble-btn">분해</div>
+                <div class="action-menu-item" id="menu-quick-btn" style="color: #f1c40f;">퀵슬롯 등록</div>
+                <div class="action-menu-item" id="menu-cancel-btn" style="border-top: 1px solid #444; color: #e74c3c;">취소</div>
+            </div>
+
+            <!-- Chat Log -->
+            <div id="chat-log">
+                <div class="log-entry system">바람의나라(Web)에 오신 것을 환영합니다.</div>
+            </div>
+
+            <!-- Quickbar (Bottom Center) -->
+            <div id="quick-bar">
+                <div class="quick-slot" data-slot="0"><div class="slot-key">1</div><div class="slot-icon"></div><div class="slot-cooldown"></div></div>
+                <div class="quick-slot" data-slot="1"><div class="slot-key">2</div><div class="slot-icon"></div><div class="slot-cooldown"></div></div>
+                <div class="quick-slot" data-slot="2"><div class="slot-key">3</div><div class="slot-icon"></div><div class="slot-cooldown"></div></div>
+                <div class="quick-slot" data-slot="3"><div class="slot-key">4</div><div class="slot-icon"></div><div class="slot-cooldown"></div></div>
+                <div class="quick-slot" data-slot="4"><div class="slot-key">5</div><div class="slot-icon"></div><div class="slot-cooldown"></div></div>
+            </div>
+
+            <!-- Controls (Mobile) -->
+            <div id="controls">
+                <div id="dpad">
+                    <div class="dpad-btn up" data-key="ArrowUp">▲</div>
+                    <div class="dpad-btn left" data-key="ArrowLeft">◀</div>
+                    <div class="dpad-btn right" data-key="ArrowRight">▶</div>
+                    <div class="dpad-btn down" data-key="ArrowDown">▼</div>
+                </div>
+                <div id="action-buttons">
+                    <div id="auto-hunt-btn" class="action-btn auto">자동</div>
+                    <div class="action-btn attack" data-key="Space">Hit</div>
+                    <div class="action-btn skill" data-key="z" title="쿨타임 5초">Z</div>
+                    <div class="action-btn skill" data-key="x" title="쿨타임 10초" style="background: #8e44ad;">X</div>
+                    <div class="action-btn skill" data-key="c" title="쿨타임 20초" style="background: #c0392b;">C</div>
+                    <div class="action-btn skill" data-key="v" title="쿨타임 30초" style="background: #27ae60;">V</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script type="module" src="src/game.js?v=1"></script>
+</body>
+</html>
